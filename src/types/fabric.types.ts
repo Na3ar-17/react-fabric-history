@@ -1,16 +1,34 @@
 export type IHistoryData = {
-  version: 1;
-  snapshots: unknown[];
+  version: string;
+  snapshots: string[];
   index: number;
 };
 
+export interface IFabricHistoryOptions {
+  limit?: number;
+}
+
 export interface IFabricHistory {
+  canvas: import("fabric").Canvas;
+  undoStack: IHistoryData[];
+  redoStack: IHistoryData[];
+  isRestoring: boolean;
+  options?: IFabricHistoryOptions;
+  previousState?: string;
   undo(): Promise<void>;
   redo(): Promise<void>;
-  capture(label?: string): void;
-  canUndo(): boolean;
-  canRedo(): boolean;
-  exportHistory(): IHistoryData;
-  loadHistoryFromJson(data: IHistoryData, apply?: boolean): Promise<void>;
-  destroy(): void;
+  capture(): Promise<void>;
+  restore(index: number): Promise<void>;
+  clear(): void;
+}
+
+export interface IFabricHistoryContext extends IFabricHistory {
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+export interface IFabricHistoryProviderProps {
+  canvas: import("fabric").Canvas;
+  options?: IFabricHistoryOptions;
+  children: import("react").ReactNode;
 }
